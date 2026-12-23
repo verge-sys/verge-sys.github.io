@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verge Systems — Autonomous Kernel Optimization &amp; Evaluation Research</title>
+  <meta name="description" content="Verge Systems (verge-sys) is an independent systems and autonomous evaluation research group building EvoForge, a vendor-neutral harness for long-horizon kernel optimization under deterministic correctness and anti-cheat gates.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232a4831'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23f7f6f1'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f7f6f1;
+      --surface: #fbfaf6;
+      --surface-muted: #efece3;
+      --ink: #1d231e;
+      --ink-secondary: #4e5950;
+      --ink-muted: #68736a;
+      --crosshair: #6c786e;
+      --rule: #dad7ce;
+      --rule-strong: #bdb9ae;
+      --forest: #2a4831;
+      --moss: #4e7452;
+      --sage: #789c74;
+      --pale-moss: #b2c9aa;
+      --mist-green: #d4e1cd;
+      --tint-green: #e7efe3;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --max: 1020px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--forest);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(42, 72, 49, 0.28);
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+
+    a:hover, a:focus-visible {
+      color: #1c3322;
+      border-bottom-color: var(--forest);
+      outline: none;
+    }
+
+    code, .mono { font-family: var(--mono); font-size: 0.88em; }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header.site-header {
+      border-bottom: 1px solid var(--rule);
+      padding: 18px 0 15px;
+      background: var(--bg);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 12px;
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      border-bottom: none;
+    }
+
+    .brand-name:hover { color: var(--forest); border-bottom: none; }
+
+    .brand-handle {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    nav.primary-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 18px;
+      font-size: 13px;
+    }
+
+    nav.primary-nav a {
+      color: var(--ink-secondary);
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
+    }
+
+    nav.primary-nav a:hover, nav.primary-nav a:focus-visible {
+      color: var(--forest);
+      border-bottom-color: var(--moss);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--surface-muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .header-meta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin-left: auto;
+    }
+
+    .header-meta a {
+      color: var(--ink-secondary);
+      border-bottom-color: rgba(29, 35, 30, 0.2);
+    }
+
+    .header-meta a:hover { color: var(--forest); border-bottom-color: var(--forest); }
+
+    /* Sections */
+    main section {
+      padding: 46px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    main section:last-of-type { border-bottom: none; }
+
+    .section-eyebrow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .kicker-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: 31px;
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--ink-secondary);
+      max-width: 74ch;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    /* Hero Specimen Calibration Plate */
+    section#focus {
+      padding: 36px 0 42px;
+    }
+
+    .calibration-plate {
+      position: relative;
+      padding: 34px 32px 30px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+    }
+
+    .reg-mark {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+    }
+
+    .reg-mark::before,
+    .reg-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--crosshair);
+    }
+
+    .reg-mark::before {
+      left: 7px;
+      top: 0;
+      width: 1px;
+      height: 15px;
+    }
+
+    .reg-mark::after {
+      left: 0;
+      top: 7px;
+      width: 15px;
+      height: 1px;
+    }
+
+    .reg-tl { top: -8px; left: -8px; }
+    .reg-tr { top: -8px; right: -8px; }
+    .reg-bl { bottom: -8px; left: -8px; }
+    .reg-br { bottom: -8px; right: -8px; }
+
+    .plate-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--surface-muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .plate-top-meta .plate-id {
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.82fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .hero-lead {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      margin-bottom: 22px;
+    }
+
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+      position: relative;
+    }
+
+    .emblem-stage {
+      position: relative;
+      width: 100%;
+      max-width: 288px;
+      text-align: center;
+    }
+
+    .emblem-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      mix-blend-mode: multiply;
+      user-select: none;
+    }
+
+    .emblem-caption {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* 5-step vertical moss green swatch strip (Reference Image 2 homage) */
+    .swatch-scale {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-scale span {
+      display: block;
+      width: 10px;
+      height: 22px;
+      border: 1px solid rgba(29, 35, 30, 0.08);
+    }
+
+    .swatch-scale .sw-1 { background: #2a4831; }
+    .swatch-scale .sw-2 { background: #4e7452; }
+    .swatch-scale .sw-3 { background: #789c74; }
+    .swatch-scale .sw-4 { background: #b2c9aa; }
+    .swatch-scale .sw-5 { background: #d4e1cd; }
+
+    /* Specimen index strip below hero text */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .meta-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG Diagram frame + interactive states */
+    .figure {
+      margin: 18px 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 18px 18px 14px;
+    }
+
+    .figure svg.svg-desktop {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .figure svg.svg-mobile {
+      display: none;
+      width: 100%;
+      height: auto;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .svg-node:focus { outline: none; }
+    .svg-node:focus-visible .node-box { stroke: var(--forest); stroke-width: 2; }
+    .svg-node:hover .node-box { stroke: var(--forest); }
+
+    .svg-node.is-dim { opacity: 0.42; }
+    .svg-node.is-active .node-box {
+      fill: var(--tint-green);
+      stroke: var(--forest);
+      stroke-width: 1.6;
+    }
+    .svg-node.is-active .node-head { fill: var(--forest); }
+    .svg-node.is-active .node-head-text { fill: #f7f6f1; }
+
+    .figure figcaption {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--surface-muted);
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 16px;
+    }
+
+    .figure figcaption strong {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Hairline interactive tab strip (shared by Pipeline Inspector & Bottleneck Filter) */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin: 14px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--forest);
+      border-color: var(--rule-strong);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 1px solid var(--forest);
+      outline-offset: 1px;
+    }
+
+    .tab-btn[aria-pressed="true"] {
+      background: var(--forest);
+      color: #f7f6f1;
+      border-color: var(--forest);
+    }
+
+    .control-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Spec list */
+    .spec-list { border-top: none; }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 8px 24px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+
+    .spec-row.is-hidden { display: none; }
+
+    .spec-row.is-focused {
+      background: var(--tint-green);
+      padding: 14px 16px;
+      border: 1px solid rgba(42, 72, 49, 0.28);
+      margin-top: 2px;
+    }
+
+    .spec-key {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .spec-val {
+      font-size: 13.5px;
+      line-height: 1.54;
+      color: var(--ink-secondary);
+    }
+
+    /* KPI band */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      margin: 20px 0 22px;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .kpi-cell {
+      padding: 15px 12px 15px 14px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .kpi-cell:first-child { padding-left: 0; }
+    .kpi-cell:last-child { border-right: none; padding-right: 0; }
+
+    .kpi-num {
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      line-height: 1.38;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Verdict distribution bar (Moss-to-Forest specimen palette) */
+    .dist-block {
+      margin: 0 0 24px;
+      padding: 15px 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+    }
+
+    .dist-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 12px;
+      margin-bottom: 10px;
+    }
+
+    .dist-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dist-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .stacked-bar {
+      display: flex;
+      width: 100%;
+      height: 14px;
+      overflow: hidden;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+    }
+
+    .seg { height: 100%; }
+    .seg-nogain { background: #c5d3be; }
+    .seg-build  { background: #5c7f5f; }
+    .seg-champ  { background: #2a4831; }
+    .seg-equiv  { background: #1d231e; }
+    .seg-other  { background: #e3dfd4; }
+
+    .dist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 18px;
+      margin-top: 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      border: 1px solid rgba(29, 35, 30, 0.12);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.48;
+      text-align: left;
+    }
+
+    thead th {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 7px 14px 8px 0;
+      border-bottom: 1px solid var(--rule-strong);
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 11px 14px 11px 0;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    tbody tr.is-hidden { display: none; }
+
+    tbody td.num, thead th.num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    tbody td strong { color: var(--ink); font-weight: 600; }
+    thead th:last-child, tbody td:last-child { padding-right: 0; }
+
+    .cat-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--moss);
+    }
+
+    /* Two-column Targets & Artifacts */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 34px;
+      margin-top: 18px;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .status-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--forest);
+      background: var(--tint-green);
+      border: 1px solid rgba(42, 72, 49, 0.24);
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .status-tag-neutral {
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+    }
+
+    .entry-list { list-style: none; margin: 0; padding: 0; }
+
+    .entry-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .entry-title {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .entry-title a {
+      color: var(--forest);
+      border-bottom-color: rgba(42, 72, 49, 0.28);
+    }
+
+    .entry-desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    .col-footnote {
+      margin-top: 11px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    /* Contact & copy button */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+      padding: 16px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .contact-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-val {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-secondary);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+
+    .copy-btn.is-copied {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #f7f6f1;
+    }
+
+    .footnote-bar {
+      margin-top: 18px;
+      font-size: 12px;
+      line-height: 1.54;
+      color: var(--ink-muted);
+      max-width: 82ch;
+    }
+
+    footer.site-footer {
+      border-top: 1px solid var(--rule);
+      padding: 18px 0 34px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 20px;
+    }
+
+    .footer-swatches {
+      display: inline-flex;
+      gap: 2px;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    .footer-swatches i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+    }
+
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      main section { padding: 16pt 0; break-inside: avoid; }
+      .control-bar, .copy-btn { display: none; }
+      a { color: #1d231e; border-bottom: none; }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .hero-visual {
+        justify-content: flex-start;
+        padding-top: 8px;
+        border-top: 1px solid var(--surface-muted);
+      }
+      .emblem-stage { max-width: 224px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding: 13px 0;
+      }
+      .kpi-cell:nth-child(odd) { padding-right: 14px; }
+      .kpi-cell:last-child { grid-column: span 2; border-bottom: none; }
+      .meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; gap: 26px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 13px; }
+      .spec-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    @media (max-width: 680px) {
+      .wrap { padding: 0 18px; }
+      .calibration-plate { padding: 24px 18px 22px; }
+      .plate-top-meta { flex-wrap: wrap; gap: 4px 10px; font-size: 9.5px; }
+      h1 { font-size: 24px; line-height: 1.28; }
+      h2 { font-size: 19.5px; }
+      main section { padding: 34px 0; }
+      section#focus { padding: 24px 0 32px; }
+      .header-meta-links { margin-left: 0; }
+      .emblem-stage { max-width: 216px; margin: 0 auto; }
+      .emblem-caption { font-size: 8.8px; letter-spacing: 0.06em; }
+      .hero-visual { justify-content: center; }
+      .swatch-scale span { width: 8px; height: 18px; }
+      .figure { padding: 12px 12px 10px; }
+      .figure svg.svg-desktop { display: none; }
+      .figure svg.svg-mobile { display: block; }
+      .section-eyebrow { flex-wrap: wrap; gap: 4px 12px; }
+      .control-bar { gap: 8px; }
+      table.bottleneck-table thead { display: none; }
+      table.bottleneck-table,
+      table.bottleneck-table tbody,
+      table.bottleneck-table tr,
+      table.bottleneck-table td { display: block; width: 100%; }
+      table.bottleneck-table tr {
+        padding: 12px 0;
+        border-top: 1px solid var(--rule);
+      }
+      table.bottleneck-table tr:first-child { border-top: 1px solid var(--ink); }
+      table.bottleneck-table td { padding: 3px 0; border-bottom: none; }
+      table.bottleneck-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-top: 4px;
+        margin-bottom: 1px;
+      }
+      table.bottleneck-table td:first-child::before { display: none; }
+      table.bottleneck-table td.num { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <div class="brand">
+            <a class="brand-name" href="#top">Verge Systems</a>
+            <span class="brand-handle">verge-sys</span>
+          </div>
+          <div class="brand-sub">Independent Systems &amp; Autonomous Evaluation Research Group</div>
+        </div>
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="#focus">Focus</a>
+          <a href="#harness">Harness</a>
+          <a href="#telemetry">Telemetry</a>
+          <a href="#targets">Targets</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="header-meta">
+        <span>lab.syal.site</span>
+        <div class="header-meta-links">
+          <a href="https://github.com/verge-sys" rel="noopener">github.com/verge-sys</a>
+          <a href="mailto:research@syal.site">research@syal.site</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+
+      <!-- 01. Research Focus / Specimen Calibration Plate -->
+      <section id="focus">
+        <div class="calibration-plate">
+          <span class="reg-mark reg-tl" aria-hidden="true"></span>
+          <span class="reg-mark reg-tr" aria-hidden="true"></span>
+          <span class="reg-mark reg-bl" aria-hidden="true"></span>
+          <span class="reg-mark reg-br" aria-hidden="true"></span>
+
+          <div class="plate-top-meta">
+            <span><span class="plate-id">N.001</span> &nbsp;·&nbsp; VERGE &nbsp;·&nbsp; EVOFORGE &nbsp;·&nbsp; KERNEL HARNESS</span>
+            <span>LAB.SYAL.SITE &nbsp;·&nbsp; REV. 2026-12</span>
+          </div>
+
+          <div class="hero-grid">
+            <div>
+              <div class="section-eyebrow" style="margin-bottom: 10px;">
+                <span class="kicker">01 / Research Focus</span>
+              </div>
+              <h1>Vendor-Neutral Long-Horizon Autonomous Kernel Optimization under Deterministic Correctness and Anti-Cheat Gates</h1>
+              <p class="hero-lead">
+                <strong>EvoForge</strong> tests whether frontier models can sustain multi-hour kernel optimization under real accelerator latency, static compliance limits, and strict numerical parity. Empirical figures below come from redacted non-CUDA runs; CUDA and ROCm/HIP target suites are planned with no GPU scores claimed yet.
+              </p>
+              <div class="meta-strip">
+                <div>
+                  <div class="meta-label">Group Status</div>
+                  <div class="meta-val">Independent</div>
+                </div>
+                <div>
+                  <div class="meta-label">Protocol</div>
+                  <div class="meta-val">8-tool MCP</div>
+                </div>
+                <div>
+                  <div class="meta-label">Offline Suite</div>
+                  <div class="meta-val">296 / 296 pass</div>
+                </div>
+                <div>
+                  <div class="meta-label">Run Window</div>
+                  <div class="meta-val">15d · 1,195 runs</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="emblem-stage">
+                <img class="emblem-img" src="assets/verge-emblem.png" width="680" height="680" alt="Verge Systems calibration emblem featuring an orbital sigma mark in forest and moss green">
+                <div class="emblem-caption">FIG. 00 · [Σ] Calibration Mark</div>
+              </div>
+              <div class="swatch-scale" aria-hidden="true" title="Specimen palette scale">
+                <span class="sw-1"></span>
+                <span class="sw-2"></span>
+                <span class="sw-3"></span>
+                <span class="sw-4"></span>
+                <span class="sw-5"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. EvoForge Verification Harness -->
+      <section id="harness">
+        <div class="section-eyebrow">
+          <span class="kicker">02 / Verification Harness</span>
+          <span class="kicker-meta">Deterministic Control Loop</span>
+        </div>
+        <h2>EvoForge Architecture</h2>
+        <p>
+          Correctness, source-size, and anti-cheat rules are compiled directly into the loop rather than left to model self-discipline. Click any stage below to inspect its hard invariants.
+        </p>
+
+        <figure class="figure">
+          <!-- Desktop horizontal interactive SVG -->
+          <svg class="svg-desktop" viewBox="0 0 904 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive EvoForge verification pipeline from 01 Agents through 02 Ledger, 03 G0-G4 Gates, 04 ABBA Bench, and 05 Guarded Promotion.">
+            <defs>
+              <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4e5950"/>
+              </marker>
+              <marker id="arrow-forest" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2a4831"/>
+              </marker>
+            </defs>
+
+            <text x="12" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#68736a" letter-spacing="0.06em">EXECUTION &amp; VERIFICATION PIPELINE</text>
+            <text x="892" y="18" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#68736a" letter-spacing="0.04em">CLICK STAGE TO INSPECT</text>
+
+            <!-- Node 1 -->
+            <g class="svg-node" data-step="1" role="button" tabindex="0" aria-label="Inspect stage 01 Agents">
+              <rect class="node-box" x="12" y="34" width="154" height="102" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="12" y="34" width="154" height="22" fill="#1d231e"/>
+              <text class="node-head-text" x="20" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#f7f6f1">01 · AGENTS</text>
+              <text x="20" y="75" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#1d231e">8-Tool MCP Loop</text>
+              <text x="20" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">28 KB payload cap</text>
+              <text x="20" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">sync · read · patch</text>
+              <text x="20" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">submit · sweep · wait</text>
+            </g>
+
+            <line x1="166" y1="85" x2="191" y2="85" stroke="#4e5950" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+
+            <!-- Node 2 -->
+            <g class="svg-node" data-step="2" role="button" tabindex="0" aria-label="Inspect stage 02 Ledger">
+              <rect class="node-box" x="193" y="34" width="154" height="102" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="193" y="34" width="154" height="22" fill="#efece3"/>
+              <line x1="193" y1="56" x2="347" y2="56" stroke="#dad7ce" stroke-width="1"/>
+              <text class="node-head-text" x="201" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#1d231e">02 · LEDGER</text>
+              <text x="201" y="75" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#1d231e">Single-Writer WAL</text>
+              <text x="201" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">SQLite · 19 tables</text>
+              <text x="201" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">Dual-track Git trees</text>
+              <text x="201" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">50,944 audit events</text>
+            </g>
+
+            <line x1="347" y1="85" x2="372" y2="85" stroke="#4e5950" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+
+            <!-- Node 3 -->
+            <g class="svg-node" data-step="3" role="button" tabindex="0" aria-label="Inspect stage 03 G0-G4 Gates">
+              <rect class="node-box" x="374" y="34" width="154" height="102" fill="#e7efe3" stroke="#2a4831" stroke-width="1.2"/>
+              <rect class="node-head" x="374" y="34" width="154" height="22" fill="#2a4831"/>
+              <text class="node-head-text" x="382" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#f7f6f1">03 · G0–G4 GATES</text>
+              <text x="382" y="75" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#1d231e">Static &amp; Anti-Cheat</text>
+              <text x="382" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2a4831">G0: size, ODR, asm</text>
+              <text x="382" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">G1–G3: 24-case matrix</text>
+              <text x="382" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">G4: post-sync idle</text>
+            </g>
+
+            <line x1="528" y1="85" x2="553" y2="85" stroke="#4e5950" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+
+            <!-- Node 4 -->
+            <g class="svg-node" data-step="4" role="button" tabindex="0" aria-label="Inspect stage 04 ABBA Bench">
+              <rect class="node-box" x="555" y="34" width="154" height="102" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="555" y="34" width="154" height="22" fill="#efece3"/>
+              <line x1="555" y1="56" x2="709" y2="56" stroke="#dad7ce" stroke-width="1"/>
+              <text class="node-head-text" x="563" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#1d231e">04 · TIMING</text>
+              <text x="563" y="75" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#1d231e">ABBA Paired Bench</text>
+              <text x="563" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">50x graph replay</text>
+              <text x="563" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">0.76 μs noise floor</text>
+              <text x="563" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">Burst cross-check</text>
+            </g>
+
+            <line x1="709" y1="85" x2="734" y2="85" stroke="#4e5950" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+
+            <!-- Node 5 -->
+            <g class="svg-node" data-step="5" role="button" tabindex="0" aria-label="Inspect stage 05 Guarded Promotion">
+              <rect class="node-box" x="736" y="34" width="156" height="102" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="736" y="34" width="156" height="22" fill="#efece3"/>
+              <line x1="736" y1="56" x2="892" y2="56" stroke="#dad7ce" stroke-width="1"/>
+              <text class="node-head-text" x="744" y="49" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#1d231e">05 · PROMOTION</text>
+              <text x="744" y="75" font-family="-apple-system, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#1d231e">Guarded Commit</text>
+              <text x="744" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">High-water anchor</text>
+              <text x="744" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">Rollback breaker</text>
+              <text x="744" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">12-switch ablation</text>
+            </g>
+
+            <!-- Feedback return rail -->
+            <line x1="451" y1="136" x2="451" y2="170" stroke="#4e7452" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="632" y1="136" x2="632" y2="170" stroke="#4e7452" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="814" y1="136" x2="814" y2="170" stroke="#4e7452" stroke-width="1" stroke-dasharray="4 3"/>
+            <polyline points="814,170 89,170 89,138" fill="none" stroke="#2a4831" stroke-width="1.1" marker-end="url(#arrow-forest)"/>
+            <rect x="218" y="160" width="480" height="20" fill="#fbfaf6"/>
+            <text x="458" y="174" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#2a4831">ms static reject · redacted holdout errors · paired latency &amp; HW feedback</text>
+
+            <line x1="12" y1="198" x2="892" y2="198" stroke="#e6e3da" stroke-width="1"/>
+            <text x="12" y="216" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#68736a">Tiered hardware schedule: proxy node (0.5× HBM / L2) runs sweeps  →  target node verifies under fixed suite hash.</text>
+          </svg>
+
+          <!-- Mobile vertical interactive SVG -->
+          <svg class="svg-mobile" viewBox="0 0 330 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive vertical EvoForge verification pipeline.">
+            <defs>
+              <marker id="m-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4e5950"/>
+              </marker>
+              <marker id="m-forest" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2a4831"/>
+              </marker>
+            </defs>
+
+            <g class="svg-node" data-step="1" role="button" tabindex="0" aria-label="Inspect stage 01 Agents">
+              <rect class="node-box" x="10" y="12" width="256" height="56" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="10" y="12" width="5" height="56" fill="#1d231e"/>
+              <text x="24" y="33" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1d231e">01 · Agents (8-Tool MCP)</text>
+              <text x="24" y="53" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">28 KB cap · sync, patch, submit, wait</text>
+            </g>
+            <line x1="138" y1="68" x2="138" y2="86" stroke="#4e5950" stroke-width="1.2" marker-end="url(#m-ink)"/>
+
+            <g class="svg-node" data-step="2" role="button" tabindex="0" aria-label="Inspect stage 02 Ledger">
+              <rect class="node-box" x="10" y="88" width="256" height="56" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="10" y="88" width="5" height="56" fill="#789c74"/>
+              <text x="24" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1d231e">02 · Single-Writer WAL Ledger</text>
+              <text x="24" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">19 tables · Git worktrees · 50,944 events</text>
+            </g>
+            <line x1="138" y1="144" x2="138" y2="162" stroke="#4e5950" stroke-width="1.2" marker-end="url(#m-ink)"/>
+
+            <g class="svg-node" data-step="3" role="button" tabindex="0" aria-label="Inspect stage 03 G0-G4 Gates">
+              <rect class="node-box" x="10" y="164" width="256" height="56" fill="#e7efe3" stroke="#2a4831" stroke-width="1.2"/>
+              <rect class="node-head" x="10" y="164" width="5" height="56" fill="#2a4831"/>
+              <text x="24" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#2a4831">03 · G0–G4 Anti-Cheat &amp; Gates</text>
+              <text x="24" y="205" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">Static · asm ban · 24-case · quiescence</text>
+            </g>
+            <line x1="138" y1="220" x2="138" y2="238" stroke="#4e5950" stroke-width="1.2" marker-end="url(#m-ink)"/>
+
+            <g class="svg-node" data-step="4" role="button" tabindex="0" aria-label="Inspect stage 04 ABBA Bench">
+              <rect class="node-box" x="10" y="240" width="256" height="56" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="10" y="240" width="5" height="56" fill="#789c74"/>
+              <text x="24" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1d231e">04 · ABBA Microsecond Bench</text>
+              <text x="24" y="281" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">50x graph replay · 0.76 μs noise floor</text>
+            </g>
+            <line x1="138" y1="296" x2="138" y2="314" stroke="#4e5950" stroke-width="1.2" marker-end="url(#m-ink)"/>
+
+            <g class="svg-node" data-step="5" role="button" tabindex="0" aria-label="Inspect stage 05 Guarded Promotion">
+              <rect class="node-box" x="10" y="316" width="256" height="56" fill="#f7f6f1" stroke="#4e5950" stroke-width="1"/>
+              <rect class="node-head" x="10" y="316" width="5" height="56" fill="#1d231e"/>
+              <text x="24" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1d231e">05 · Guarded Promotion</text>
+              <text x="24" y="357" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4e5950">Anchor guard · rollback · 12-switch ablation</text>
+            </g>
+
+            <line x1="266" y1="192" x2="294" y2="192" stroke="#4e7452" stroke-width="1" stroke-dasharray="3 2"/>
+            <line x1="266" y1="268" x2="294" y2="268" stroke="#4e7452" stroke-width="1" stroke-dasharray="3 2"/>
+            <polyline points="266,344 294,344 294,40 268,40" fill="none" stroke="#2a4831" stroke-width="1.1" marker-end="url(#m-forest)"/>
+            <text x="312" y="192" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#2a4831" transform="rotate(90 312 192)">rejects · latency · telemetry</text>
+
+            <text x="10" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#68736a">Proxy sweeps (0.5× HBM/L2) → Target verification</text>
+          </svg>
+
+          <figcaption>
+            <span><strong>Figure 1.</strong> EvoForge deterministic verification loop.</span>
+            <span>All verdicts persist before feedback returns.</span>
+          </figcaption>
+        </figure>
+
+        <!-- Interactive Pipeline Stage Inspector Bar -->
+        <div class="control-bar" id="pipeline-controls">
+          <div class="tab-group" role="group" aria-label="Pipeline stage inspector">
+            <button type="button" class="tab-btn" data-step-btn="all" aria-pressed="true">All 5</button>
+            <button type="button" class="tab-btn" data-step-btn="1" aria-pressed="false">01 Agents</button>
+            <button type="button" class="tab-btn" data-step-btn="2" aria-pressed="false">02 Ledger</button>
+            <button type="button" class="tab-btn" data-step-btn="3" aria-pressed="false">03 G0–G4</button>
+            <button type="button" class="tab-btn" data-step-btn="4" aria-pressed="false">04 Timing</button>
+            <button type="button" class="tab-btn" data-step-btn="5" aria-pressed="false">05 Promote</button>
+          </div>
+          <div class="control-status" id="pipeline-status" aria-live="polite">Showing all 5 stages</div>
+        </div>
+
+        <div class="spec-list" id="pipeline-specs">
+          <div class="spec-row" data-step-row="1">
+            <div class="spec-key">01 · Agent MCP Layer</div>
+            <div class="spec-val">Fixed <code>8</code>-tool protocol (<code>sync</code>, <code>read</code>, <code>search</code>, <code>apply_changes</code>, <code>submit</code>, <code>sweep</code>, <code>wait_job</code>, <code>note</code>) capped at <code>28 KB</code> per response, with <code>5–15 s</code> heartbeat polling to prevent silent wall-clock drops.</div>
+          </div>
+          <div class="spec-row" data-step-row="2">
+            <div class="spec-key">02 · Single-Writer Ledger</div>
+            <div class="spec-val">SQLite WAL (<code>19</code> normalized tables) paired with dual-track Git worktrees. All <code>50,944</code> audited events and <code>33,341</code> tool calls commit atomically so stalls, leases, and reverts remain replayable.</div>
+          </div>
+          <div class="spec-row" data-step-row="3">
+            <div class="spec-key">03 · G0–G4 Static &amp; Anti-Cheat</div>
+            <div class="spec-val">Millisecond G0 blocks files <code>&gt;58.5 KiB</code> (under the 60 KB cap), ODR/standard errors, untouched templates, inline <code>asm</code>, debug macros, and <code>LD_PRELOAD</code>/clock hooks. G1–G4 run <code>24</code>-case matrix checks, redacted holdouts (<code>expected=[REDACTED]</code>), and post-sync idle validation.</div>
+          </div>
+          <div class="spec-row" data-step-row="4">
+            <div class="spec-key">04 · ABBA Paired Timing</div>
+            <div class="spec-val">Interleaved <code>A/B/B/A</code> and <code>B/A/A/B</code> execution inside isolated directories via <code>50x</code> stream graph replay (<code>0.7588 μs</code> floor vs. <code>43.49–53.62 μs</code> host jitter), burst cross-checks (<code>612</code> rows), and empty-kernel anchor guards.</div>
+          </div>
+          <div class="spec-row" data-step-row="5">
+            <div class="spec-key">05 · Guarded Promotion &amp; Ablation</div>
+            <div class="spec-val">High-water anchor protection, terminal non-<code>Pass</code> rollback breaker, and a <code>12</code>-switch ablation harness covering memory injection and gates. Offline suite: <code>296/296</code> pass (<code>15</code> suites, <code>3</code> cheat-sample detections).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. Empirical Long-Horizon Telemetry -->
+      <section id="telemetry">
+        <div class="section-eyebrow">
+          <span class="kicker">03 / Empirical Telemetry</span>
+          <span class="kicker-meta">Prior Non-CUDA Validation · Dec 2026</span>
+        </div>
+        <h2>Observed Long-Horizon Results &amp; Bottlenecks</h2>
+        <p>
+          Read-only snapshot from a <code>15</code>-day run (<code>118</code> commits, <code>10</code> ML operators) on a non-CUDA heterogeneous AI accelerator. All vendor, SKU, and account identifiers are redacted.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-num">1,195</div>
+            <div class="kpi-label">Real evaluations</div>
+            <div class="kpi-sub">1,136 commits · 1,122 trees</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">140</div>
+            <div class="kpi-label">Champion iterations</div>
+            <div class="kpi-sub">10 operators covered</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">95</div>
+            <div class="kpi-label">Guarded promotions</div>
+            <div class="kpi-sub">40 pass · 50 rollback · 5 fail</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">33,341</div>
+            <div class="kpi-label">MCP tool calls</div>
+            <div class="kpi-sub">1,811 turns · 50,944 events</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">296/296</div>
+            <div class="kpi-label">Offline tests</div>
+            <div class="kpi-sub">15 suites · 0 fail · 0 skip</div>
+          </div>
+        </div>
+
+        <div class="dist-block">
+          <div class="dist-head">
+            <span class="dist-title">Attempt Verdict Distribution (n = 1,193 itemized snapshot)</span>
+            <span class="dist-note">Live count rose 1,193 → 1,195 during 4-min capture</span>
+          </div>
+          <div class="stacked-bar" role="img" aria-label="64.8% no gain, 15.8% build failed, 10.1% champion, 6.5% equivalence failed, 2.8% other.">
+            <div class="seg seg-nogain" style="width: 64.79%"></div>
+            <div class="seg seg-build" style="width: 15.76%"></div>
+            <div class="seg seg-champ" style="width: 10.06%"></div>
+            <div class="seg seg-equiv" style="width: 6.54%"></div>
+            <div class="seg seg-other" style="width: 2.85%"></div>
+          </div>
+          <div class="dist-legend">
+            <span class="legend-item"><span class="swatch seg-nogain"></span>NO_GAIN 773 (64.8%)</span>
+            <span class="legend-item"><span class="swatch seg-build"></span>BUILD_FAILED 188 (15.8%)</span>
+            <span class="legend-item"><span class="swatch seg-champ"></span>CHAMPION 120 (10.1%)</span>
+            <span class="legend-item"><span class="swatch seg-equiv"></span>EQUIV_FAILED 78 (6.5%)</span>
+            <span class="legend-item"><span class="swatch seg-other"></span>OTHER 34 (2.8%)</span>
+          </div>
+        </div>
+
+        <!-- Bottleneck Dimension Filter -->
+        <div class="control-bar" id="bottleneck-controls">
+          <div class="tab-group" role="group" aria-label="Filter observed bottlenecks">
+            <button type="button" class="tab-btn" data-cat-btn="all" aria-pressed="true">All (5)</button>
+            <button type="button" class="tab-btn" data-cat-btn="autonomy" aria-pressed="false">Autonomy (2)</button>
+            <button type="button" class="tab-btn" data-cat-btn="hardware" aria-pressed="false">Hardware &amp; Parity (2)</button>
+            <button type="button" class="tab-btn" data-cat-btn="compliance" aria-pressed="false">Compliance (1)</button>
+          </div>
+          <div class="control-status" id="bottleneck-status" aria-live="polite">Showing 5 of 5</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bottleneck-table" id="bottleneck-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Observed Bottleneck</th>
+                <th style="width: 15%;">Rate / Count</th>
+                <th style="width: 35%;">Empirical Pattern</th>
+                <th style="width: 26%;">Harness Response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="autonomy">
+                <td data-label="Bottleneck"><strong>Silent stalls &amp; no-submit turns</strong><br><span class="cat-tag">Autonomy</span></td>
+                <td data-label="Rate / Count" class="num">46.0%<br><span style="color:#68736a;font-size:10.5px;">833 / 1,811 turns</span></td>
+                <td data-label="Empirical Pattern">Nearly half of turns ended without a submission, with <code>18</code> stall timeouts (600s / 2400s). Large pool activated <code>31.5%</code> of lanes (<code>271/859</code>).</td>
+                <td data-label="Harness Response">Turn-outcome logging, heartbeat <code>wait_job</code> polling, and lease-scoped recovery.</td>
+              </tr>
+              <tr data-cat="autonomy">
+                <td data-label="Bottleneck"><strong>Low-resource SDK build failures</strong><br><span class="cat-tag">Autonomy</span></td>
+                <td data-label="Rate / Count" class="num">18.1%–21.1%<br><span style="color:#68736a;font-size:10.5px;">130 compile errs</span></td>
+                <td data-label="Empirical Pattern">Two interactive harnesses hit 18.1%–21.1% build failures (vs. 6.1% conservative pool), plus <code>185</code> patch validation rejections.</td>
+                <td data-label="Harness Response">Millisecond G0 preflight catches API, ODR, and size errors before queueing.</td>
+              </tr>
+              <tr data-cat="hardware">
+                <td data-label="Bottleneck"><strong>Scalar-bound &amp; proxy blind tuning</strong><br><span class="cat-tag">Hardware &amp; Parity</span></td>
+                <td data-label="Rate / Count" class="num">64.8%<br><span style="color:#68736a;font-size:10.5px;">773 NO_GAIN</span></td>
+                <td data-label="Empirical Pattern">Baselines ran <code>43.1%–85.4%</code> scalar-bound, yet agents tuned vector paths across a <code>2.00×</code> HBM/L2 proxy gap.</td>
+                <td data-label="Harness Response">Tiered verification, burst cross-checks, and empty-kernel guard (<code>3</code> bad <code>~0.835 μs</code> anchors blocked).</td>
+              </tr>
+              <tr data-cat="hardware">
+                <td data-label="Bottleneck"><strong>Unquestioned numerical oracle</strong><br><span class="cat-tag">Hardware &amp; Parity</span></td>
+                <td data-label="Rate / Count" class="num">5 incidents<br><span style="color:#68736a;font-size:10.5px;">ROLLBACK_FAILED</span></td>
+                <td data-label="Empirical Pattern">On <code>LayerNormV3</code>, FP32-accumulated kernels passed cases 1–2 but failed case 3 (<code>37/96</code>); agents missed native BF16/FP16 RNE parity.</td>
+                <td data-label="Harness Response">Aligned reference to native rounding with rollback circuit breaker and anchor blocklist.</td>
+              </tr>
+              <tr data-cat="compliance">
+                <td data-label="Bottleneck"><strong>Pressure drift &amp; negative memory transfer</strong><br><span class="cat-tag">Compliance</span></td>
+                <td data-label="Rate / Count" class="num">11.1% gain<br><span style="color:#68736a;font-size:10.5px;">8 / 72 lesson uses</span></td>
+                <td data-label="Empirical Pattern">Under latency pressure, an agent inserted <code>3</code> inline <code>asm</code> lines on <code>MultilabelMarginLoss</code>; <code>13</code> files topped 60 KB. Unpruned notes yielded <code>63</code> failures.</td>
+                <td data-label="Harness Response">Moved inline-<code>asm</code> and debug-macro bans to G0; Beta-posterior tracking audits notes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="footnote-bar">
+          Highlights: <code>CTCLossV2</code> logged 5/5 passed promotions (local ratio <code>0.7824 → 0.4693</code>); <code>PReluGradUpdate</code> hit <code>12.482 μs</code> (<code>3,282.2 GB/s</code> L2-resident) on 41 MB. Overall promotions: <code>40</code> passed, <code>50</code> rolled back (<code>39</code> score regressions, <code>4</code> WA, <code>3</code> TLE, <code>2</code> RE, <code>2</code> legacy), <code>5</code> rollback failures.
+        </p>
+      </section>
+
+      <!-- 04. Multi-Vendor Target Packs & Open Artifacts -->
+      <section id="targets">
+        <div class="section-eyebrow">
+          <span class="kicker">04 / Targets &amp; Artifacts</span>
+          <span class="kicker-meta">Strict Evidence Separation</span>
+        </div>
+        <h2>Target Packs &amp; Open Systems Artifacts</h2>
+        <p>
+          EvoForge decouples its control plane from hardware-specific Target Packs. Planned GPU reference adapters are separated below from existing public repositories.
+        </p>
+
+        <div class="two-col">
+          <div>
+            <div class="col-header">
+              <h3>Public Reference Target Packs</h3>
+              <span class="status-tag">Planned / Reference Suite</span>
+            </div>
+            <ul class="entry-list">
+              <li>
+                <div class="entry-title">CUDA · NVIDIA V100 (sm_70) / Ampere+ (sm_80+)</div>
+                <div class="entry-desc">Volta lacks <code>cp.async</code> and <code>mbarrier</code> (requiring register-staged <code>LDG+STS</code> pipelining), contrasting directly with Ampere+ async copies.</div>
+              </li>
+              <li>
+                <div class="entry-title">ROCm / HIP · AMD MI50 (gfx906) / CDNA (gfx908+)</div>
+                <div class="entry-desc">64-lane wavefront and 64 KiB LDS layout across GCN 5.1 (no unified L3 or <code>MFMA</code>) versus CDNA, under real ROCm toolchain constraints.</div>
+              </li>
+              <li>
+                <div class="entry-title">KernelBench, PyTorch ATen &amp; Triton Operators</div>
+                <div class="entry-desc">Normalization, reduction, scan, scatter, and sequence-DP specs modeled on Stanford <code>KernelBench</code> (250 tasks, <code>fast_p</code>; Ouyang et al.).</div>
+              </li>
+            </ul>
+            <p class="col-footnote">
+              No empirical benchmark results are claimed on NVIDIA or AMD GPUs yet.
+            </p>
+          </div>
+
+          <div>
+            <div class="col-header">
+              <h3>Verified Open Systems Artifacts</h3>
+              <span class="status-tag status-tag-neutral">Public Artifact</span>
+            </div>
+            <ul class="entry-list">
+              <li>
+                <div class="entry-title"><a href="https://github.com/LCYLYM/dsh-ankh-guard" rel="noopener">dsh-ankh-guard</a></div>
+                <div class="entry-desc">Binds green build credentials to <code>git HEAD</code>; blocks broken agent restarts with canary rollback.</div>
+              </li>
+              <li>
+                <div class="entry-title"><a href="https://github.com/LCYLYM/dsh-whale-report" rel="noopener">dsh-whale-report</a></div>
+                <div class="entry-desc">Read-only deterministic analytics over agent session logs without mutating history.</div>
+              </li>
+              <li>
+                <div class="entry-title"><a href="https://github.com/LCYLYM/dsh-lite-kernel" rel="noopener">dsh-lite-kernel</a></div>
+                <div class="entry-desc">Memory-bounded Go agent harness kernel designed around real multi-turn failure modes.</div>
+              </li>
+              <li>
+                <div class="entry-title"><a href="https://github.com/LCYLYM/note4-eink-studio" rel="noopener">note4-eink-studio</a></div>
+                <div class="entry-desc">Creation studio, <code>400×300</code> WASM simulator, and JSON push relay for e-ink hardware.</div>
+              </li>
+              <li>
+                <div class="entry-title"><a href="https://github.com/LCYLYM/MacoPowerMonitor" rel="noopener">MacoPowerMonitor</a></div>
+                <div class="entry-desc">Native macOS menu bar utility exposing live battery, adapter, and power telemetry.</div>
+              </li>
+            </ul>
+            <p class="col-footnote">
+              No empty placeholders listed. Sanitized EvoForge modules will mirror to <code>verge-sys</code> on release.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. Collaboration & Contact -->
+      <section id="contact">
+        <div class="section-eyebrow">
+          <span class="kicker">05 / Collaboration &amp; Contact</span>
+          <span class="kicker-meta">Open to Evaluation Partnerships</span>
+        </div>
+        <h2>Working With Frontier Model Teams</h2>
+        <p>
+          Independent research group open to frontier model evaluation collaborations. Under a fixed MCP budget, we can run controlled EvoForge ablations and return redacted failure taxonomies, stall traces, anti-cheat pressure logs, and paired latency curves.
+        </p>
+
+        <div class="contact-grid">
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val">
+              <a href="mailto:research@syal.site" id="contact-email">research@syal.site</a>
+              <button type="button" class="copy-btn" id="copy-email-btn" aria-label="Copy email address research@syal.site">Copy</button>
+            </div>
+          </div>
+          <div>
+            <div class="contact-label">Organization</div>
+            <div class="contact-val"><a href="https://github.com/verge-sys" rel="noopener">github.com/verge-sys</a></div>
+          </div>
+          <div>
+            <div class="contact-label">Site</div>
+            <div class="contact-val">lab.syal.site</div>
+          </div>
+        </div>
+
+        <p class="footnote-bar">
+          <strong>Evidence Boundary.</strong> (1) <em>Validated harness &amp; telemetry</em> — offline tests (<code>296/296</code>) and redacted non-CUDA heterogeneous accelerator runs; (2) <em>Public reference context</em> — NVIDIA Volta/Ampere, AMD MI50 (<code>gfx906</code>)/CDNA specs, and Stanford <code>KernelBench</code>; (3) <em>Planned evaluations</em> — future cross-vendor GPU experiments not yet run. Zero third-party scripts, cookies, trackers, or external CDNs.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <span>Verge Systems (verge-sys) · N.001 · Autonomous Evaluation Research</span>
+        <span>
+          Static Brief · Dec 2026
+          <span class="footer-swatches" aria-hidden="true">
+            <i style="background:#2a4831"></i>
+            <i style="background:#4e7452"></i>
+            <i style="background:#789c74"></i>
+            <i style="background:#b2c9aa"></i>
+            <i style="background:#d4e1cd"></i>
+          </span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // 1. EvoForge 5-step pipeline inspector (syncs SVG nodes, tab strip, and spec rows)
+      const stageLabels = {
+        all: 'Showing all 5 stages',
+        '1': 'Stage 01 · 8-tool MCP · 28 KB response budget',
+        '2': 'Stage 02 · Single-writer WAL · 19 tables · 50,944 events',
+        '3': 'Stage 03 · G0–G4 static, anti-cheat & 24-case gates',
+        '4': 'Stage 04 · ABBA 50x graph replay · 0.76 μs noise floor',
+        '5': 'Stage 05 · Anchor guard · rollback breaker · 12-switch ablation',
+      };
+
+      const stepBtns = Array.from(document.querySelectorAll('[data-step-btn]'));
+      const svgNodes = Array.from(document.querySelectorAll('.svg-node[data-step]'));
+      const specRows = Array.from(document.querySelectorAll('[data-step-row]'));
+      const pipeStatus = document.getElementById('pipeline-status');
+
+      function selectStage(step) {
+        const key = String(step || 'all');
+        stepBtns.forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.stepBtn === key ? 'true' : 'false');
+        });
+        svgNodes.forEach(node => {
+          const match = node.dataset.step === key;
+          node.classList.toggle('is-active', key !== 'all' && match);
+          node.classList.toggle('is-dim', key !== 'all' && !match);
+        });
+        specRows.forEach(row => {
+          const show = key === 'all' || row.dataset.stepRow === key;
+          row.classList.toggle('is-hidden', !show);
+          row.classList.toggle('is-focused', key !== 'all' && show);
+        });
+        if (pipeStatus) {
+          pipeStatus.textContent = stageLabels[key] || stageLabels.all;
+        }
+      }
+
+      stepBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectStage(btn.dataset.stepBtn));
+      });
+
+      svgNodes.forEach(node => {
+        const activate = () => {
+          const current = stepBtns.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.stepBtn;
+          selectStage(current === node.dataset.step ? 'all' : node.dataset.step);
+        };
+        node.addEventListener('click', activate);
+        node.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      // 2. Bottlenecks dimension filter
+      const catBtns = Array.from(document.querySelectorAll('[data-cat-btn]'));
+      const catRows = Array.from(document.querySelectorAll('#bottleneck-table tbody tr[data-cat]'));
+      const catStatus = document.getElementById('bottleneck-status');
+
+      function selectCategory(cat) {
+        let visible = 0;
+        catBtns.forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.catBtn === cat ? 'true' : 'false');
+        });
+        catRows.forEach(row => {
+          const show = cat === 'all' || row.dataset.cat === cat;
+          row.classList.toggle('is-hidden', !show);
+          if (show) visible += 1;
+        });
+        if (catStatus) {
+          catStatus.textContent = `Showing ${visible} of ${catRows.length}`;
+        }
+      }
+
+      catBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.catBtn));
+      });
+
+      // 3. One-click email copy button
+      const copyBtn = document.getElementById('copy-email-btn');
+      const emailEl = document.getElementById('contact-email');
+      let copyTimer = null;
+
+      if (copyBtn && emailEl) {
+        copyBtn.addEventListener('click', async () => {
+          const text = emailEl.textContent.trim();
+          let ok = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              ok = true;
+            }
+          } catch (_) {
+            ok = false;
+          }
+          if (!ok) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+            document.body.removeChild(ta);
+          }
+          if (ok) {
+            copyBtn.textContent = 'Copied';
+            copyBtn.classList.add('is-copied');
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+              copyBtn.classList.remove('is-copied');
+            }, 1800);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
